@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uranus: The Tilted Giant</title>
+    <style>
+        :root {
+            --uranus-blue: #afdbf5;
+            --space-black: #050b1a;
+            --accent-pink: #ff79c6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--space-black);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Animated Star Background */
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+
+        /* The Planet Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .planet-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .planet-container:hover {
+            transform: scale(1.1);
+        }
+
+        .uranus {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, var(--uranus-blue), #5ebceb, #2c7da0);
+            border-radius: 50%;
+            box-shadow: inset -20px -20px 50px rgba(0,0,0,0.5), 
+                        0 0 60px rgba(175, 219, 245, 0.3);
+            position: relative;
+            /* Uranus is tilted at 98 degrees! */
+            transform: rotate(98deg);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* The Rings (Vertical because of the tilt) */
+        .rings {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 450px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(98deg); }
+            50% { transform: translateY(-20px) rotate(98deg); }
+        }
+
+        h1 {
+            font-size: 5rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            background: linear-gradient(to right, var(--uranus-blue), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(175, 219, 245, 0.5);
+        }
+
+        .info-cards {
+            display: flex;
+            gap: 20px;
+            padding: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            width: 250px;
+            border: 1px solid rgba(175, 219, 245, 0.3);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            background: rgba(175, 219, 245, 0.1);
+            transform: translateY(-10px);
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: transparent;
+            color: var(--uranus-blue);
+            border: 2px solid var(--uranus-blue);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: var(--uranus-blue);
+            color: var(--space-black);
+            box-shadow: 0 0 20px var(--uranus-blue);
+        }
+
+        #fact-display {
+            margin-top: 20px;
+            font-style: italic;
+            color: var(--accent-pink);
+            height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+
+    <section class="hero">
+        <div class="planet-container" onclick="makeSomeNoise()">
+            <div class="uranus"></div>
+            <div class="rings"></div>
+        </div>
+        <h1>URANUS</h1>
+        <p>The Ice Giant that rolls like a ball.</p>
+        <button onclick="showNewFact()">Discover a Secret</button>
+        <div id="fact-display">Click the button to learn more!</div>
+    </section>
+
+    <div class="info-cards">
+        <div class="card">
+            <h3>Diamond Rain</h3>
+            <p>Extreme pressure inside Uranus may actually cause it to rain diamonds!</p>
+        </div>
+        <div class="card">
+            <h3>Side-Sleeper</h3>
+            <p>It rotates on its side at a 98-degree angle, likely due to a massive ancient collision.</p>
+        </div>
+        <div class="card">
+            <h3>Coldest Planet</h3>
+            <p>With temperatures hitting -224°C, it's actually colder than Neptune sometimes!</p>
+        </div>
+    </div>
+
+    <script>
+        // Starfield Generation
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [];
+
+        function initStars() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            stars = [];
+            for (let i = 0; i < 200; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    opacity: Math.random()
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Twinkle effect
+                star.opacity += (Math.random() - 0.5) * 0.1;
+                if(star.opacity < 0) star.opacity = 0;
+                if(star.opacity > 1) star.opacity = 1;
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        // Facts logic
+        const facts = [
+            "Uranus was the first planet discovered with a telescope!",
+            "A summer on Uranus lasts 21 years.",
+            "It has 27 known moons, all named after Shakespeare and Alexander Pope characters.",
+            "It takes 84 Earth years to orbit the Sun once.",
+            "The wind speeds can reach up to 900 km/h!"
+        ];
+
+        function showNewFact() {
+            const display = document.getElementById('fact-display');
+            const randomFact = facts[Math.floor(Math.random() * facts.length)];
+            display.style.opacity = 0;
+            setTimeout(() => {
+                display.innerText = randomFact;
+                display.style.opacity = 1;
+            }, 200);
+        }
+
+        function makeSomeNoise() {
+            // A visual "boing" when you click the planet
+            const planet = document.querySelector('.planet-container');
+            planet.style.transform = "scale(0.8)";
+            setTimeout(() => planet.style.transform = "scale(1.1)", 100);
+            setTimeout(() => planet.style.transform = "scale(1)", 200);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        drawStars();
+    </script>
+</body>
+</html>
